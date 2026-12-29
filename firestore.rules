@@ -1,0 +1,83 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // CHANGE THIS to the email of the owner account you create in Firebase.
+    function isOwner() {
+      return request.auth != null && request.auth.token.email == 'owner@example.com';
+    }
+
+    function restaurantDoc(name) {
+      return /databases/$(database)/documents/restaurant/$(name);
+    }
+
+    match /restaurant/menu {
+      allow get: if true;
+      allow write: if isOwner();
+    }
+
+    // Order numbers. A guest may only move it up by one, as part of an order.
+    match /restaurant/counter {
+      allow get: if true;
+      allow write: if isOwner();
+      allow update: if request.resource.data.keys().hasOnly(['value'])
+        && request.resource.data.value == resource.data.value + 1;
+    }
+
+    // Guests can open a table they have the code for, but cannot list tables.
+    match /tables/{tableId} {
+      allow get: if true;
+      allow list, write: if isOwner();
+
+      match /orders/{orderId} {
+        allow read: if true;
+        allow create: if validOrder(tableId);
+        allow update: if isOwner();
+      }
+    }
+
+    // Lets the owner see the orders of every table together.
+    match /{path=**}/orders/{orderId} {
+      allow read: if isOwner();
+    }
+
+    // Every dish must be on the menu, available, and at the menu price.
+    function okLine(line, dish) {
+      return dish.available
+        && line == { 'itemId': line.itemId, 'name': dish.name, 'price': dish.price, 'qty': line.qty }
+        && line.qty is int && line.qty >= 1 && line.qty <= 50;
+    }
+
+    function validItems(items, menu) {
+      let n = items.size();
+      return items is list && n >= 1 && n <= 15
+        && (n <= 0 || okLine(items[0], menu[items[0].itemId]))
+        && (n <= 1 || okLine(items[1], menu[items[1].itemId]))
+        && (n <= 2 || okLine(items[2], menu[items[2].itemId]))
+        && (n <= 3 || okLine(items[3], menu[items[3].itemId]))
+        && (n <= 4 || okLine(items[4], menu[items[4].itemId]))
+        && (n <= 5 || okLine(items[5], menu[items[5].itemId]))
+        && (n <= 6 || okLine(items[6], menu[items[6].itemId]))
+        && (n <= 7 || okLine(items[7], menu[items[7].itemId]))
+        && (n <= 8 || okLine(items[8], menu[items[8].itemId]))
+        && (n <= 9 || okLine(items[9], menu[items[9].itemId]))
+        && (n <= 10 || okLine(items[10], menu[items[10].itemId]))
+        && (n <= 11 || okLine(items[11], menu[items[11].itemId]))
+        && (n <= 12 || okLine(items[12], menu[items[12].itemId]))
+        && (n <= 13 || okLine(items[13], menu[items[13].itemId]))
+        && (n <= 14 || okLine(items[14], menu[items[14].itemId]));
+    }
+
+    function validOrder(tableId) {
+      let order = request.resource.data;
+      return order.keys().hasOnly(['number', 'tableNumber', 'items', 'status', 'paid', 'open', 'createdAt'])
+        && order.status == 'placed' && order.paid == false && order.open == true
+        && order.createdAt == request.time
+        && order.tableNumber == get(/databases/$(database)/documents/tables/$(tableId)).data.number
+        && order.number == getAfter(restaurantDoc('counter')).data.value
+        && order.number == get(restaurantDoc('counter')).data.value + 1
+        && validItems(order.items, get(restaurantDoc('menu')).data.items);
+    }
+  }
+}

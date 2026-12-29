@@ -1,0 +1,100 @@
+import { beforeEach, expect, test } from 'vitest'
+import * as local from './local'
+import * as logic from './logic'
+
+const store = { ...logic, ...local }
+const KEY = 'restaurant.v1'
+const saved = () => JSON.parse(localStorage.getItem(KEY)!)
+const table = () => store.getState().tables[0]
+const order = () => store.getState().orders.at(-1)!
+
+function order2Items() {
+  const [a, b] = store.getState().menu
+  store.setCartQty(table().id, a.id, 2)
+  store.setCartQty(table().id, b.id, 1)
+  return store.placeOrder(table().id)
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  window.dispatchEvent(new StorageEvent('storage', { key: null }))
+})
+
+test('placing an order totals the cart, copies prices and empties the cart', () => {
+  const [a, b] = store.getState().menu
+  const placed = order2Items()
+  expect(placed.total).toBe(a.price * 2 + b.price)
+  expect(store.getState().carts[table().id]).toEqual({})
+  store.saveMenuItem({ ...a, name: 'Renamed', price: 999 })
+  expect(order().items[0]).toMatchObject({ name: a.name, price: a.price })
+})
+
+test('empty carts and sold-out items cannot be ordered', () => {
+  expect(() => store.placeOrder(table().id)).toThrow('empty')
+  const item = store.getState().menu[0]
+  store.setCartQty(table().id, item.id, 1)
+  store.setAvailable(item.id, false)
+  expect(() => store.placeOrder(table().id)).toThrow('sold out')
+  expect(store.getState().orders).toHaveLength(0)
+})
+
+test('status moves one step at a time and rejects a stale step', () => {
+  const { id } = order2Items()
+  store.advanceOrder(id, 'placed')
+  expect(() => store.advanceOrder(id, 'placed')).toThrow('already accepted')
+  for (const s of ['accepted', 'preparing', 'ready'] as const) store.advanceOrder(id, s)
+  expect(order().status).toBe('served')
+  expect(() => store.advanceOrder(id, 'served')).toThrow()
+  expect(() => store.cancelOrder(id)).toThrow()
+})
+
+test('a table is removable only when its orders are finished and paid', () => {
+  const { id, tableId } = order2Items()
+  expect(() => store.removeTable(tableId)).toThrow('not served and paid')
+  for (const s of ['placed', 'accepted', 'preparing', 'ready'] as const) store.advanceOrder(id, s)
+  expect(() => store.removeTable(tableId)).toThrow()
+  store.markPaid(id)
+  expect(store.visibleToCustomer(order())).toBe(false)
+  store.removeTable(tableId)
+  expect(store.getState().tables.some((t) => t.id === tableId)).toBe(false)
+})
+
+test('table numbers are unique and a re-added number gets a new code', () => {
+  const old = table()
+  expect(() => store.addTable(old.number)).toThrow('already exists')
+  expect(() => store.addTable(1.5)).toThrow()
+  store.removeTable(old.id)
+  store.addTable(old.number)
+  expect(table().number).toBe(old.number)
+  expect(table().id).not.toBe(old.id)
+})
+
+test('cancelled orders are shown to the guest, then expire', () => {
+  const { id } = order2Items()
+  store.cancelOrder(id)
+  expect(store.visibleToCustomer(order())).toBe(true)
+  expect(store.visibleToCustomer(order(), Date.now() + 31 * 60_000)).toBe(false)
+})
+
+test('a change keeps what another tab saved', () => {
+  store.getState()
+  const other = saved()
+  other.tables.push({ id: 'other-tab', number: 77, createdAt: 1 })
+  localStorage.setItem(KEY, JSON.stringify(other))
+  store.addTable(78)
+  expect(saved().tables.map((t: { number: number }) => t.number)).toEqual([1, 2, 3, 4, 77, 78])
+})
+
+test('deleting an item removes it from carts', () => {
+  const item = store.getState().menu[0]
+  store.setCartQty(table().id, item.id, 1)
+  store.deleteMenuItem(item.id)
+  expect(store.getState().carts[table().id]).toEqual({})
+})
+
+test('damaged data is backed up, not lost', () => {
+  localStorage.setItem(KEY, '{broken')
+  window.dispatchEvent(new StorageEvent('storage', { key: KEY }))
+  expect(localStorage.getItem(`${KEY}.damaged`)).toBe('{broken')
+  expect(store.getState().tables).toHaveLength(4)
+})

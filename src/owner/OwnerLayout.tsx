@@ -5,11 +5,14 @@ import { cloud, signOutOwner, useOwnerAccess, useStore } from '../store/store'
 import { HomeIcon, MenuIcon, OrdersIcon, SignOutIcon, TablesIcon } from '../ui/icons'
 import { SkeletonHandoff } from '../ui/SkeletonHandoff'
 import { OfflineBar } from '../ui/shared'
+import { useOrderSound } from './orderSound'
 import { SignIn } from './SignIn'
 
 export function OwnerLayout() {
   const { status, offline, message } = useOwnerAccess()
-  const waiting = useStore().orders.filter((o) => o.status === 'placed').length
+  const { orders } = useStore()
+  const silent = useOrderSound(orders, status === 'ready')
+  const waiting = orders.filter((o) => o.status === 'placed').length
 
   // Lets the owner notice a new order while looking at another tab.
   useEffect(() => {
@@ -35,6 +38,7 @@ export function OwnerLayout() {
       </header>
       <div className="owner-body">
         {offline && <OfflineBar />}
+        {silent && <p className="sound-off" role="status">Tap anywhere on this page to turn on the new-order sound.</p>}
         <main className="owner-main">
           {status === 'ready' && <Outlet />}
           {status === 'loading' && (

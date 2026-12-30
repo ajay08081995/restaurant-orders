@@ -272,6 +272,8 @@ p.notice:not(.error) { display: block; overflow-wrap: anywhere; }
   .owner-main { padding: var(--s4) var(--s4) var(--s8); }
 }
 
+.sound-off { padding: var(--s1) var(--s2); background: var(--sunken); text-align: center; font: 600 var(--text-sm) var(--body); }
+
 /* Sign in */
 .door { min-height: 100dvh; display: grid; place-items: center; padding: var(--s3) var(--s2); background: var(--deep); }
 .door-card { width: min(100%, 400px); display: grid; gap: var(--s2); padding: var(--s4) var(--s3); border-radius: var(--r3); background: var(--card); box-shadow: var(--floating); }

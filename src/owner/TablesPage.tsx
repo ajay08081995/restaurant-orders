@@ -8,7 +8,7 @@ import type { Table } from '../store/types'
 import { HoldButton } from '../ui/HoldButton'
 import { MagneticButton } from '../ui/MagneticButton'
 import { OriginMenu } from '../ui/OriginMenu'
-import { ShareSheet, ShareWebsite } from '../ui/ShareSheet'
+import { ShareFreeTables, ShareSheet, ShareWebsite } from '../ui/ShareSheet'
 import { useAction } from '../ui/shared'
 
 const linkFor = (t: Table) => `${publicUrl}/table/${t.id}`
@@ -53,7 +53,7 @@ export function TablesPage() {
   const { run, notice, busy } = useAction()
   const [typed, setTyped] = useState<string | null>(null)
   const [printing, setPrinting] = useState<Table[] | null>(null)
-  const [sharing, setSharing] = useState<Table | 'website' | null>(null)
+  const [sharing, setSharing] = useState<Table | 'website' | 'free' | null>(null)
   const number = typed ?? String(nextTableNumber(state))
 
   return (
@@ -62,6 +62,7 @@ export function TablesPage() {
         <h1>Tables</h1>
         <div className="page-actions">
           <button type="button" className="btn" onClick={() => setSharing('website')}>Share website</button>
+          <button type="button" className="btn" onClick={() => setSharing('free')}>Share free tables</button>
           {state.tables.length > 0 && (
             <button type="button" className="btn" onClick={() => setPrinting(state.tables)}>Print all codes</button>
           )}
@@ -123,7 +124,8 @@ export function TablesPage() {
       </div>
       {!state.tables.length && <p className="empty">No tables yet. Add one and its code is made for you.</p>}
       {sharing === 'website' && <ShareWebsite url={publicUrl} onClose={() => setSharing(null)} />}
-      {sharing && sharing !== 'website' && (
+      {sharing === 'free' && <ShareFreeTables onClose={() => setSharing(null)} />}
+      {sharing && typeof sharing === 'object' && (
         <ShareSheet
           title={`Share table ${sharing.number}`}
           heading={`Table ${sharing.number}`}

@@ -56,11 +56,13 @@ export function MenuPage() {
   const count = lines.reduce((n, l) => n + l.qty, 0)
   const openOrders = state.orders.filter((o) => o.tableId === tableId && visibleToCustomer(o)).length
 
-  const categories = [...new Set(state.menu.map((m) => m.category))]
+  // One sold-out dish stays visible, but a section with nothing to order is left out.
+  const categories = [...new Set(state.menu.filter((m) => m.available).map((m) => m.category))]
   const activeTab = tab === 'all' || tab === 'saved' || categories.includes(tab.slice(4)) ? tab : 'all'
   const q = query.trim().toLowerCase()
   const shown = state.menu.filter(
     (m) =>
+      categories.includes(m.category) &&
       (!vegOnly || m.isVeg) &&
       (!q || `${m.name} ${m.description} ${m.category}`.toLowerCase().includes(q)) &&
       (activeTab === 'all' || (activeTab === 'saved' ? state.favourites.includes(m.id) : `cat:${m.category}` === activeTab)),

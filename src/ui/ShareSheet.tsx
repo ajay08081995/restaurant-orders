@@ -1,6 +1,7 @@
 import { QRCodeCanvas } from 'qrcode.react'
 import { useRef, useState } from 'react'
 import { RESTAURANT_NAME } from '../brand'
+import { publicUrl } from '../store/config'
 import { Modal } from './Modal'
 
 type Props = {
@@ -100,6 +101,17 @@ export const ShareWebsite = ({ url, onClose }: { url: string; onClose: () => voi
     text={`See the menu at ${RESTAURANT_NAME}:`}
     url={url}
     fileName="website-qr.png"
+    onClose={onClose}
+  />
+)
+
+export const ShareFreeTables = ({ onClose }: { onClose: () => void }) => (
+  <ShareSheet
+    title="Share free tables"
+    heading="See free tables"
+    text={`See which tables are free at ${RESTAURANT_NAME}:`}
+    url={`${publicUrl}/tables`}
+    fileName="free-tables-qr.png"
     onClose={onClose}
   />
 )

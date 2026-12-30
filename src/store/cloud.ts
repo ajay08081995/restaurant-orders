@@ -4,6 +4,7 @@
 //   restaurant/counter              { value }                   last order number
 //   tables/{tableId}                { number, createdAt }
 //   tables/{tableId}/orders/{id}    order
+//   contacts/{orderId}              { tableId, phone, createdAt }   guest's number, owner only
 //
 // Orders sit under their table, so a guest needs the table's unguessable id to
 // see them. firestore.rules enforces who may do what; the checks here only
@@ -16,11 +17,12 @@ import {
   type DocumentData, type QueryDocumentSnapshot, type QuerySnapshot,
 } from 'firebase/firestore'
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { Access } from './backend'
+import { SECTIONS } from '../brand'
+import type { Access, FreeTables } from './backend'
 import { firebaseConfig, useEmulator } from './config'
 import { onDeviceChange, readDevice, writeDevice, type Device } from './device'
 import {
-  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, isClosed, newId, StoreError, TABLE_BUSY,
+  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
   type MenuItemInput,
 } from './logic'
 import { seedState } from './seed'
@@ -38,12 +40,14 @@ if (useEmulator) {
 
 const menuRef = doc(db, 'restaurant', 'menu')
 const counterRef = doc(db, 'restaurant', 'counter')
+const contactsRef = collection(db, 'contacts')
 const tableRef = (id: string) => doc(db, 'tables', id)
 const ordersRef = (tableId: string) => collection(db, 'tables', tableId, 'orders')
 
 /** Matches firestore.rules, which can check no more prices than this in one go. */
 const MAX_DISHES = 15
 const CLOSED_SHOWN = 50
+const CONTACTS_KEPT = 200
 
 // ---------- State ----------
 
@@ -93,9 +97,14 @@ const millis = (v: unknown) => (v instanceof Timestamp ? v.toMillis() : Date.now
 
 type StoredItem = Omit<MenuItem, 'id'> & { position: number }
 
+const section = (i: StoredItem) => {
+  const at = SECTIONS.indexOf(i.category)
+  return at < 0 ? SECTIONS.length : at
+}
+
 const toMenu = (data?: DocumentData): MenuItem[] =>
   Object.entries((data?.items ?? {}) as Record<string, StoredItem>)
-    .sort(([, a], [, b]) => a.position - b.position)
+    .sort(([, a], [, b]) => section(a) - section(b) || a.position - b.position)
     .map(([id, { position: _, ...item }]) => ({ ...item, id }))
 
 const toTable = (id: string, data: DocumentData): Table => ({ id, number: data.number, createdAt: millis(data.createdAt) })
@@ -254,13 +263,16 @@ function connectOwner() {
     let open: Order[] = []
     let closed: Order[] = []
     let today: Order[] = []
+    let phones = new Map<string, string>()
+    const merged = (...lists: Order[][]) =>
+      mergeOrders(...lists).map((o) => (phones.has(o.id) ? { ...o, phone: phones.get(o.id) } : o))
     const orders = (source: 'open' | 'closed' | 'today') => (snap: QuerySnapshot) => {
       const list = snap.docs.map(orderFrom)
       if (source === 'open') open = list
       else if (source === 'closed') closed = list
       else today = list
       mine.update(source, snap.metadata.fromCache, {
-        orders: source === 'open' ? mergeOrders(closed, today, open) : mergeOrders(open, closed, today),
+        orders: source === 'open' ? merged(closed, today, open) : merged(open, closed, today),
       })
     }
     mine.stops.push(
@@ -278,6 +290,12 @@ function connectOwner() {
         orders('closed'),
         fail,
       ),
+      // Not one of the awaited sources: orders must still show if numbers cannot load.
+      onSnapshot(query(contactsRef, orderBy('createdAt', 'desc'), limit(CONTACTS_KEPT)), (snap) => {
+        if (!mine.live) return
+        phones = new Map(snap.docs.map((d) => [d.id, d.data().phone as string]))
+        setRemote({ orders: merged(closed, today, open) })
+      }, console.error),
       // The dashboard adds up the whole day, which can be more than CLOSED_SHOWN orders.
       onSnapshot(
         query(collectionGroup(db, 'orders'), where('open', '==', false), where('createdAt', '>=', Timestamp.fromMillis(new Date().setHours(0, 0, 0, 0))), orderBy('createdAt', 'desc')),
@@ -314,6 +332,42 @@ export function useMenu() {
     }
   }, [])
   return menu
+}
+
+/** A table counts as free while it has no open order. */
+export function useFreeTables() {
+  const [view, setView] = useState<FreeTables>({ status: 'loading', tables: [] })
+  useEffect(() => {
+    let tables: Table[] = []
+    const busy = new Map<string, boolean>()
+    const stops = new Map<string, () => void>()
+    const show = () => {
+      if (tables.every((t) => busy.has(t.id))) setView({ status: 'ready', tables: tables.map((t) => ({ ...t, busy: busy.get(t.id)! })) })
+    }
+    const fail = (e: unknown) => {
+      console.error(e)
+      setView({ status: 'error', tables: [] })
+    }
+    const stop = onSnapshot(query(collection(db, 'tables'), orderBy('number')), (snap) => {
+      // An empty answer from the cache only means "not connected yet".
+      if (snap.empty && snap.metadata.fromCache) return
+      tables = snap.docs.map((d) => toTable(d.id, d.data()))
+      for (const { id } of tables) {
+        if (stops.has(id)) continue
+        stops.set(id, onSnapshot(query(ordersRef(id), where('open', '==', true), limit(1)), (orders) => {
+          if (orders.empty && orders.metadata.fromCache) return
+          busy.set(id, !orders.empty)
+          show()
+        }, fail))
+      }
+      show()
+    }, fail)
+    return () => {
+      stop()
+      stops.forEach((s) => s())
+    }
+  }, [])
+  return view
 }
 
 export const signIn = (email: string, password: string) =>
@@ -357,13 +411,14 @@ async function withRetry(work: () => Promise<void>) {
   }
 }
 
-export function placeOrder(tableId: string) {
+export function placeOrder(tableId: string, typedPhone?: string) {
   const seen = new Map(state.menu.map((m) => [m.id, m]))
   // Dishes deleted from the menu are not shown in the cart, so they are not ordered.
   const cart = Object.entries(state.carts[tableId] ?? {}).filter(([id]) => seen.has(id))
   // Made once, so a retry after a dropped reply cannot create a second order.
   const ref = doc(ordersRef(tableId), newId())
   return attempt(async () => {
+    const phone = cleanPhone(typedPhone)
     if (!cart.length) throw new StoreError('Your cart is empty.')
     if (cart.length > MAX_DISHES) throw new StoreError(`One order can have up to ${MAX_DISHES} different dishes. Please split it.`)
     await withRetry(() => runTransaction(db, async (tx) => {
@@ -388,6 +443,8 @@ export function placeOrder(tableId: string) {
         open: true,
         createdAt: serverTimestamp(),
       })
+      // Orders can be read by anyone at the table, so the number is kept apart from them.
+      if (phone) tx.set(doc(contactsRef, ref.id), { tableId, phone, createdAt: serverTimestamp() })
       tx.update(counterRef, { value: number })
     }))
     setDevice((d) => ({ ...d, carts: { ...d.carts, [tableId]: {} } }))

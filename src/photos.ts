@@ -8,6 +8,18 @@ const by = (kind: string) => `CC ${kind}`
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${file}`
 
 export const PHOTOS: Photo[] = [
+  { dish: 'Espresso', emoji: '🫘', file: 'espresso', title: 'Crema espresso Akha Ama', by: 'Takeaway', license: by('BY-SA 3.0'), page: commons('Crema_espresso_Akha_Ama.jpg') },
+  { dish: 'Cappuccino', emoji: '☕', file: 'cappuccino', title: 'Cappuccino with foam', by: 'Johnny Lopez', license: by('BY-SA 2.0'), page: commons('Cappuccino_with_foam.jpg') },
+  { dish: 'Café Latte', emoji: '🥛', file: 'cafelatte', title: 'Caffè Latte at Sainsbury’s Low Hall', by: 'Acabashi', license: by('BY-SA 4.0'), page: commons('Caff%C3%A8_Latte_at_Sainsbury%27s_Low_Hall,_Chingford,_London_1.jpg') },
+  { dish: 'Cold Coffee', emoji: '🧋', file: 'coldcoffee', title: 'Cold Coffee 2026', by: 'Sannidhishetty', license: by('BY-SA 4.0'), page: commons('Cold_Coffee_2026.jpg') },
+  { dish: 'Hot Chocolate', emoji: '🍫', file: 'hotchoc', title: 'Hot cocoa in a mug', by: 'Personal Creations', license: by('BY 2.0'), page: commons('Hot_cocoa_in_a_mug_with_a_hand_sprinkling_chili_pepper_flakes_onto_the_whipped_cream_(15852162626).jpg') },
+  { dish: 'Veg Grilled Sandwich', emoji: '🥪', file: 'sandwich', title: 'Vegetable grill sandwich, Ahmedabad', by: 'Jemin Ramoliya', license: by('BY-SA 4.0'), page: commons('Vegetable_grill_sandwich-Ahmedabad-Gujarat-0005.jpg') },
+  { dish: 'French Fries', emoji: '🍟', file: 'fries', title: 'Bowl of fries', by: 'Philsacor', license: 'CC0', page: commons('Bowl_of_fries.jpg') },
+  { dish: 'Margherita Pizza', emoji: '🍕', file: 'pizza', title: 'Margherita Originale', by: 'Mario56', license: by('BY-SA 3.0'), page: commons('Margherita_Originale.JPG') },
+  { dish: 'White Sauce Pasta', emoji: '🍝', file: 'pasta', title: 'White sauce pasta', by: 'Sanika Dhumal', license: by('BY-SA 4.0'), page: commons('White_sauce_pasta.jpg') },
+  { dish: 'Butter Croissant', emoji: '🥐', file: 'croissant', title: 'Croissants au beurre', by: 'Herry Wibisono', license: 'CC0', page: commons('Croissants_au_beurre_(18953292873).jpg') },
+  { dish: 'Chocolate Brownie', emoji: '🟫', file: 'brownie', title: 'Brownie IMG 001', by: 'Phadke09', license: by('BY-SA 4.0'), page: commons('Brownie_IMG_001.jpg') },
+  { dish: 'Blueberry Cheesecake', emoji: '🍰', file: 'cheesecake', title: 'Cheesecake with blueberry topping', by: 'Chris Gladis', license: by('BY 2.0'), page: commons('Cheesecake_with_blueberry_topping.jpg') },
   { dish: 'Paneer Tikka', emoji: '🧀', file: 'paneer', title: 'Paneer tikka', by: 'Craversbooty', license: by('BY-SA 4.0'), page: commons('Paneer_tikka_.jpg') },
   { dish: 'Chicken 65', emoji: '🍗', file: 'c65', title: 'Chicken 65 (Dish)', by: 'Amiyashrivastava', license: by('BY-SA 3.0'), page: commons('Chicken_65_(Dish).jpg') },
   { dish: 'Veg Samosa', emoji: '🥟', file: 'samosa', title: 'Samosa with chutney', by: 'Priyam1307', license: by('BY-SA 4.0'), page: commons('Samosa_with_chutney.jpg') },

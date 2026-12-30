@@ -84,7 +84,7 @@ export function StartPage() {
           <section className="home-menu" id="menu">
             <div className="home-menu-head">
               <h2>{all ? 'Our full menu' : 'House favourites'}</h2>
-              <p>Starters, mains, breads, desserts and drinks, all from one kitchen.</p>
+              <p>Coffee, tea, snacks and something sweet.</p>
               {available.length > shown.length || all ? (
                 <button type="button" className="btn round clear" aria-expanded={all} onClick={() => setAll(!all)}>
                   {all ? 'Show fewer' : `View all ${available.length} dishes`}

@@ -26,6 +26,8 @@ export type Order = {
   status: OrderStatus
   paid: boolean
   createdAt: number
+  /** The guest's mobile number, if they gave one. Only the owner receives it. */
+  phone?: string
   cancelledAt?: number
 }
 

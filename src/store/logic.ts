@@ -57,6 +57,16 @@ export function checkItem(input: MenuItemInput): Omit<MenuItem, 'id'> {
   return item
 }
 
+/** Tidies a mobile number to +countrycode form. Empty is allowed: giving one is optional. */
+export function cleanPhone(typed = ''): string | undefined {
+  if (!typed.trim()) return undefined
+  const digits = typed.replace(/\D/g, '')
+  if (typed.trim().startsWith('+') && /^[1-9]\d{7,14}$/.test(digits)) return `+${digits}`
+  const local = digits.replace(/^(0|91)(?=\d{10}$)/, '')
+  if (/^[6-9]\d{9}$/.test(local)) return `+91${local}`
+  throw new StoreError('Enter a 10-digit mobile number, or leave it empty.')
+}
+
 export function checkTableNumber(s: State, number: number) {
   if (!Number.isInteger(number) || number < 1 || number > 9999) {
     throw new StoreError('Enter a table number between 1 and 9999.')

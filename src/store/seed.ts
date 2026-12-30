@@ -3,20 +3,23 @@ import type { MenuItem, State } from './types'
 type Row = [name: string, description: string, price: number, category: string, isVeg: boolean, image: string]
 
 const rows: Row[] = [
-  ['Paneer Tikka', 'Charred cottage cheese, peppers, mint chutney', 240, 'Starters', true, '🧀'],
-  ['Chicken 65', 'Crisp fried chicken, curry leaves, red chilli', 280, 'Starters', false, '🍗'],
-  ['Veg Samosa', 'Two pastries with spiced potato and peas', 80, 'Starters', true, '🥟'],
-  ['Dal Tadka', 'Yellow lentils finished with garlic and cumin', 190, 'Mains', true, '🍲'],
-  ['Butter Chicken', 'Tandoori chicken in tomato and butter gravy', 340, 'Mains', false, '🍛'],
-  ['Palak Paneer', 'Cottage cheese in smooth spinach gravy', 260, 'Mains', true, '🥬'],
-  ['Hyderabadi Biryani', 'Layered rice, chicken, saffron, raita on the side', 320, 'Rice & breads', false, '🍚'],
-  ['Veg Pulao', 'Basmati rice with seasonal vegetables', 200, 'Rice & breads', true, '🥕'],
-  ['Garlic Naan', 'Leavened bread from the tandoor', 60, 'Rice & breads', true, '🫓'],
-  ['Gulab Jamun', 'Two warm milk dumplings in rose syrup', 90, 'Desserts', true, '🍮'],
-  ['Mango Kulfi', 'Slow-set frozen milk with mango', 110, 'Desserts', true, '🥭'],
-  ['Masala Chai', 'Strong tea with ginger and cardamom', 40, 'Drinks', true, '☕'],
-  ['Sweet Lassi', 'Thick churned yoghurt, lightly sweet', 90, 'Drinks', true, '🥛'],
-  ['Fresh Lime Soda', 'Sweet, salted or both', 70, 'Drinks', true, '🍋'],
+  ['Cappuccino', 'Espresso with steamed milk, thick foam and cocoa', 150, 'Coffee', true, '☕'],
+  ['Café Latte', 'Espresso with plenty of smooth steamed milk', 160, 'Coffee', true, '🥛'],
+  ['Espresso', 'One short, strong shot', 90, 'Coffee', true, '🫘'],
+  ['Cold Coffee', 'Chilled coffee blended with milk, topped with chocolate', 170, 'Coffee', true, '🧋'],
+  ['Masala Chai', 'Strong tea with ginger and cardamom', 40, 'Tea & drinks', true, '☕'],
+  ['Hot Chocolate', 'Warm milk and cocoa with whipped cream', 170, 'Tea & drinks', true, '🍫'],
+  ['Sweet Lassi', 'Thick churned yoghurt, lightly sweet', 90, 'Tea & drinks', true, '🥛'],
+  ['Fresh Lime Soda', 'Sweet, salted or both', 70, 'Tea & drinks', true, '🍋'],
+  ['Veg Grilled Sandwich', 'Toasted bread filled with vegetables, chutney on the side', 160, 'Snacks', true, '🥪'],
+  ['Veg Samosa', 'Two pastries with spiced potato and peas', 80, 'Snacks', true, '🥟'],
+  ['French Fries', 'Crisp salted potato fries', 120, 'Snacks', true, '🍟'],
+  ['Margherita Pizza', 'Tomato, mozzarella and basil', 260, 'Snacks', true, '🍕'],
+  ['White Sauce Pasta', 'Pasta and vegetables in a creamy white sauce', 240, 'Snacks', true, '🍝'],
+  ['Butter Croissant', 'Flaky layered pastry made with butter', 120, 'Bakery & desserts', true, '🥐'],
+  ['Chocolate Brownie', 'Rich chocolate cake topped with nuts', 130, 'Bakery & desserts', true, '🟫'],
+  ['Blueberry Cheesecake', 'Creamy cheesecake with blueberry topping', 190, 'Bakery & desserts', true, '🍰'],
+  ['Gulab Jamun', 'Two warm milk dumplings in rose syrup', 90, 'Bakery & desserts', true, '🍮'],
 ]
 
 const menu: MenuItem[] = rows.map(([name, description, price, category, isVeg, image], i) => ({

@@ -17,6 +17,7 @@ export function CartSheet({ tableId, lines, onQty, onClose, onPlaced }: {
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [phone, setPhone] = useState('')
   // Placing the order empties the cart; keep showing what was sent until we leave.
   const [sent, setSent] = useState<Line[] | null>(null)
   const list = sent ?? lines
@@ -41,6 +42,11 @@ export function CartSheet({ tableId, lines, onQty, onClose, onPlaced }: {
       </ul>
       {!list.length && <p className="empty">Nothing here yet. Add a dish from the menu.</p>}
       <div className="total"><span>Total</span><strong>{money(cartTotal(list))}</strong></div>
+      <label className="phone">
+        Mobile number (optional)
+        <input type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={phone} disabled={busy} onChange={(e) => setPhone(e.target.value)} />
+        <span className="muted">So our staff can reach you about this order. Only the restaurant sees it.</span>
+      </label>
       <p className="muted">Pay at the counter after your meal.</p>
       {soldOut && <p className="notice error">One dish has just sold out. Remove it to place your order.</p>}
       <div role="alert">{error && !soldOut && <p className="notice error">{error}</p>}</div>
@@ -53,7 +59,7 @@ export function CartSheet({ tableId, lines, onQty, onClose, onPlaced }: {
         }}
         action={() => {
           setSent(lines)
-          return placeOrder(tableId)
+          return placeOrder(tableId, phone)
         }}
         onError={(e) => {
           setSent(null)

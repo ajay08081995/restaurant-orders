@@ -7,7 +7,7 @@ import { firebaseConfig } from './config'
 const backend: Backend = firebaseConfig ? await import('./cloud') : await import('./local')
 
 export const {
-  cloud, useTableAccess, useOwnerAccess, useMenu, signIn, signOutOwner, setCartQty, toggleFavourite, placeOrder,
+  cloud, useTableAccess, useOwnerAccess, useMenu, useFreeTables, signIn, signOutOwner, setCartQty, toggleFavourite, placeOrder,
   advanceOrder, cancelOrder, markPaid, addTable, removeTable, saveMenuItem, setAvailable, deleteMenuItem,
 } = backend
 

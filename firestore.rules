@@ -25,16 +25,22 @@ service cloud.firestore {
         && request.resource.data.value == resource.data.value + 1;
     }
 
-    // Guests can open a table they have the code for, but cannot list tables.
+    // Anyone can list tables: the public free-tables page shows every code.
     match /tables/{tableId} {
-      allow get: if true;
-      allow list, write: if isOwner();
+      allow read: if true;
+      allow write: if isOwner();
 
       match /orders/{orderId} {
         allow read: if true;
         allow create: if validOrder(tableId);
         allow update: if isOwner();
       }
+    }
+
+    // A guest's mobile number. Added only together with their order; read only by the owner.
+    match /contacts/{orderId} {
+      allow read, delete: if isOwner();
+      allow create: if validContact(orderId);
     }
 
     // Lets the owner see the orders of every table together.
@@ -67,6 +73,15 @@ service cloud.firestore {
         && (n <= 12 || okLine(items[12], menu[items[12].itemId]))
         && (n <= 13 || okLine(items[13], menu[items[13].itemId]))
         && (n <= 14 || okLine(items[14], menu[items[14].itemId]));
+    }
+
+    function validContact(orderId) {
+      let contact = request.resource.data;
+      let order = /databases/$(database)/documents/tables/$(contact.tableId)/orders/$(orderId);
+      return contact.keys().hasOnly(['tableId', 'phone', 'createdAt'])
+        && contact.phone is string && contact.phone.matches('^[+][1-9][0-9]{7,14}$')
+        && contact.createdAt == request.time
+        && !exists(order) && existsAfter(order);
     }
 
     function validOrder(tableId) {

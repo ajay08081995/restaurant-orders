@@ -65,6 +65,7 @@ export function OrdersPage() {
                 {o.paid && <span className="badge paid">Paid</span>}
                 <span className="muted">Order {o.number} · {ago(o.createdAt, now)}</span>
               </p>
+              {o.phone && <p className="ticket-phone">Mobile <a className="link" href={`tel:${o.phone}`}>{o.phone.replace(/^(\+91)(\d{5})(\d{5})$/, '$1 $2 $3')}</a></p>}
               <ul className="order-lines">
                 {o.items.map((l) => (
                   <li key={l.itemId}><span><b>{l.qty} ×</b> {l.name}</span><span className="muted">{money(l.price * l.qty)}</span></li>

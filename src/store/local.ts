@@ -1,8 +1,8 @@
 // Storage backend used when no Firebase keys are set: everything stays in this browser.
 import { useSyncExternalStore } from 'react'
-import type { Access } from './backend'
+import type { Access, FreeTables } from './backend'
 import {
-  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, isClosed, newId, StoreError, TABLE_BUSY,
+  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
   type MenuItemInput,
 } from './logic'
 import { seedState } from './seed'
@@ -77,6 +77,12 @@ export const useOwnerAccess = (): Access => READY
 
 export const useMenu = () => useSyncExternalStore(subscribe, getState).menu
 
+export function useFreeTables(): FreeTables {
+  const s = useSyncExternalStore(subscribe, getState)
+  const busy = new Set(s.orders.filter((o) => !isClosed(o)).map((o) => o.tableId))
+  return { status: 'ready', tables: s.tables.map((t) => ({ ...t, busy: busy.has(t.id) })) }
+}
+
 export function signIn() {}
 export function signOutOwner() {}
 
@@ -91,7 +97,8 @@ export function setCartQty(tableId: string, itemId: string, qty: number) {
   })
 }
 
-export function placeOrder(tableId: string): Order {
+export function placeOrder(tableId: string, typedPhone?: string): Order {
+  const phone = cleanPhone(typedPhone)
   let placed!: Order
   mutate((s) => {
     const table = s.tables.find((t) => t.id === tableId)
@@ -114,6 +121,7 @@ export function placeOrder(tableId: string): Order {
       status: 'placed',
       paid: false,
       createdAt: Date.now(),
+      ...(phone && { phone }),
     }
     return { ...s, orders: [...s.orders, placed], carts: { ...s.carts, [tableId]: {} } }
   })

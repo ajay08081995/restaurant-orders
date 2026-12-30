@@ -13,3 +13,6 @@ export const CONTACT = {
   /** Full link to the profile. */
   instagram: 'https://www.instagram.com/_roshni_kumavat_15_',
 }
+
+/** Menu sections in the order guests see them. Any other section follows. */
+export const SECTIONS = ['Coffee', 'Tea & drinks', 'Snacks', 'Bakery & desserts']

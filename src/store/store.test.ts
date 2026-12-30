@@ -98,3 +98,19 @@ test('damaged data is backed up, not lost', () => {
   expect(localStorage.getItem(`${KEY}.damaged`)).toBe('{broken')
   expect(store.getState().tables).toHaveLength(4)
 })
+
+test('a mobile number is optional, tidied, and refused when wrong', () => {
+  expect(store.cleanPhone('')).toBeUndefined()
+  for (const typed of ['98765 43210', '098765-43210', '919876543210', '+91 98765 43210']) {
+    expect(store.cleanPhone(typed)).toBe('+919876543210')
+  }
+  expect(store.cleanPhone('+44 7700 900123')).toBe('+447700900123')
+  for (const typed of ['12345', '1234567890', 'abc', '+123']) expect(() => store.cleanPhone(typed)).toThrow('10-digit')
+
+  const item = store.getState().menu[0]
+  store.setCartQty(table().id, item.id, 1)
+  expect(() => store.placeOrder(table().id, '123')).toThrow('10-digit')
+  expect(store.getState().carts[table().id]).toEqual({ [item.id]: 1 })
+  expect(store.placeOrder(table().id, '98765 43210').phone).toBe('+919876543210')
+  expect(order2Items()).not.toHaveProperty('phone')
+})

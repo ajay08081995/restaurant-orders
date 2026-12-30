@@ -1,6 +1,6 @@
 # Connect real phones with Firebase
 
-> **Status:** set up for project `restaurant-orders-5f305f`, live at https://roshcaffe.web.app. The first address, https://restaurant-orders-5f305f.web.app, shows the same app and must stay online while QR codes printed with it are in use. Each deploy updates both. For later updates, run only the build and deploy commands in step 4.
+> **Status:** set up for project `restaurant-orders-5f305f`, live at https://bloomandbrew.web.app. The earlier addresses, https://roshcaffe.web.app and https://restaurant-orders-5f305f.web.app, show the same app and must stay online while QR codes printed with them are in use. Each deploy updates all three. For later updates, run only the build and deploy commands in step 4.
 
 Until `.env.local` is filled in, the app keeps saving data in this browser only.
 

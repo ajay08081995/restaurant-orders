@@ -1,5 +1,7 @@
 # Connect real phones with Firebase
 
+> **Status:** set up for project `restaurant-orders-5f305f`, live at https://restaurant-orders-5f305f.web.app. For later updates, run only the build and deploy commands in step 4.
+
 Until `.env.local` is filled in, the app keeps saving data in this browser only.
 
 ## 1. Create the project
@@ -20,7 +22,9 @@ These web keys are not secret. The database is protected by `firestore.rules`.
 
 ## 3. Set the owner
 
-In `firestore.rules`, replace `owner@example.com` with the owner's email, in small letters.
+In `firestore.rules`, put the owner's **User UID** in the `isOwner` function. Copy it from the owner's row in **Authentication > Users**. Only that account can manage the restaurant.
+
+If you ever delete and re-create the owner account, it gets a new UID: update the rules and publish them again.
 
 ## 4. Publish
 

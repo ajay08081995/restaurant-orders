@@ -3,9 +3,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // CHANGE THIS to the email of the owner account you create in Firebase.
+    // The owner's User UID, from Firebase console > Authentication > Users.
     function isOwner() {
-      return request.auth != null && request.auth.token.email == 'owner@example.com';
+      return request.auth != null && request.auth.uid == 'fChKEOGSpMgj432V6L2I5Z8Ur393';
     }
 
     function restaurantDoc(name) {

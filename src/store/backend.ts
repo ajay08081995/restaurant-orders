@@ -1,5 +1,5 @@
 import type { MenuItemInput } from './logic'
-import type { OrderStatus, State } from './types'
+import type { MenuItem, OrderStatus, State } from './types'
 
 export type Access = {
   status: 'loading' | 'ready' | 'missing' | 'signed-out' | 'error'
@@ -19,6 +19,8 @@ export type Backend = {
   useTableAccess: (tableId: string) => Access
   /** Loads everything the owner needs while the calling component is on screen. */
   useOwnerAccess: () => Access
+  /** The menu alone, for the public home page. Empty until it has loaded. */
+  useMenu: () => MenuItem[]
   signIn: (email: string, password: string) => Done
   signOutOwner: () => Done
   setCartQty: (tableId: string, itemId: string, qty: number) => Done

@@ -1,5 +1,5 @@
 {
-  "name": "rosh-caffe",
+  "name": "bloom-and-brew",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/playfair-display": "^6.0.2",
     "firebase": "^13.5.1",
     "motion": "^15.0.3",
     "qrcode.react": "^4.2.0",

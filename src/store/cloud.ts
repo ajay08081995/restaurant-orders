@@ -11,11 +11,11 @@
 import { FirebaseError, initializeApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
 import {
-  collection, collectionGroup, connectFirestoreEmulator, deleteDoc, deleteField, doc, getFirestore, limit, onSnapshot,
+  collection, collectionGroup, connectFirestoreEmulator, deleteDoc, deleteField, doc, getDoc, getFirestore, limit, onSnapshot,
   orderBy, query, runTransaction, serverTimestamp, setDoc, Timestamp, updateDoc, where,
   type DocumentData, type QueryDocumentSnapshot, type QuerySnapshot,
 } from 'firebase/firestore'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Access } from './backend'
 import { firebaseConfig, useEmulator } from './config'
 import { onDeviceChange, readDevice, writeDevice, type Device } from './device'
@@ -301,6 +301,19 @@ export function useTableAccess(tableId: string) {
 export function useOwnerAccess() {
   useEffect(connectOwner, [])
   return useSyncExternalStore(subscribe, getAccess)
+}
+
+export function useMenu() {
+  const [menu, setMenu] = useState<MenuItem[]>([])
+  useEffect(() => {
+    let here = true
+    // Without the menu the home page still works; it just leaves that section out.
+    getDoc(menuRef).then((snap) => here && setMenu(toMenu(snap.data())), console.error)
+    return () => {
+      here = false
+    }
+  }, [])
+  return menu
 }
 
 export const signIn = (email: string, password: string) =>

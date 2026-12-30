@@ -1,4 +1,4 @@
-import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/playfair-display'
 import '@fontsource-variable/figtree'
 import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'

@@ -75,6 +75,8 @@ export const useTableAccess = (tableId: string): Access =>
 
 export const useOwnerAccess = (): Access => READY
 
+export const useMenu = () => useSyncExternalStore(subscribe, getState).menu
+
 export function signIn() {}
 export function signOutOwner() {}
 

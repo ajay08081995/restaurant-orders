@@ -1,11 +1,11 @@
-import { licenseUrl, PHOTOS } from './photos'
+import { licenseUrl, PHOTOS, PLACES } from './photos'
 
 export const CreditsPage = () => (
   <main className="start">
     <h1>Photo credits</h1>
-    <p>These photos show each kind of dish. What you are served may look different.</p>
+    <p>These photos show each kind of dish. What you are served may look different, and the home page photos were taken in other places.</p>
     <ul className="credits">
-      {PHOTOS.map((p) => (
+      {[...PHOTOS, ...PLACES.map((p) => ({ ...p, dish: 'Home page' }))].map((p) => (
         <li key={p.file}>
           <strong>{p.dish}</strong>
           <span>

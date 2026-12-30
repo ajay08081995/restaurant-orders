@@ -24,7 +24,14 @@ export const PHOTOS: Photo[] = [
   { dish: 'Fresh Lime Soda', emoji: '🍋', file: 'lime', title: 'Fresh Lime', by: 'Siddhantsahni28', license: by('BY-SA 4.0'), page: commons('Fresh_Lime.JPG') },
 ]
 
+/** Photos of places, used on the home page. */
+export const PLACES = [
+  { file: 'cafe', title: 'Coffee in Montreal', by: 'Luke Chesser', license: 'CC0', page: commons('Coffee_in_Montreal_(Unsplash).jpg') },
+  { file: 'latte', title: 'Rochester, United States', by: 'Lesly B. Juarez', license: 'CC0', page: commons('Rochester,_United_States_(Unsplash_d44Vd16m0LM).jpg') },
+]
+
 export const licenseUrl = (license: string) => {
+  if (license === 'CC0') return 'https://creativecommons.org/publicdomain/zero/1.0/'
   const [, kind, version] = license.split(' ')
   return `https://creativecommons.org/licenses/${kind.toLowerCase()}/${version}/`
 }

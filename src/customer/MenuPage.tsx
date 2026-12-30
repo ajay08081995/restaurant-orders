@@ -128,8 +128,8 @@ export function MenuPage() {
         <section aria-busy={!ready}>
           <h2>{browsing ? 'Full menu' : `${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}</h2>
           <div className="menu-grid">
-            {shown.map((m) => (
-              <SkeletonHandoff key={m.id} ready={ready}>
+            {shown.map((m, i) => (
+              <SkeletonHandoff key={m.id} ready={ready} index={i}>
                 <article className={`dish ${m.available ? '' : 'unavailable'}`}>
                   <Picture item={m} />
                   <div className="dish-text">

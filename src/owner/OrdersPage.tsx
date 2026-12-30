@@ -1,11 +1,10 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { advanceOrder, canCancel, cancelOrder, isClosed, markPaid, STATUS_LABEL, useStore } from '../store/store'
+import { advanceOrder, isClosed, markPaid, STATUS_LABEL, useStore } from '../store/store'
 import type { Order, OrderStatus } from '../store/types'
-import { HoldButton } from '../ui/HoldButton'
-import { OriginMenu } from '../ui/OriginMenu'
 import { TabPills } from '../ui/TabPills'
 import { ago, money, useAction, useNow } from '../ui/shared'
+import { OrderActions } from './OrderActions'
 
 const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
   placed: 'Accept order',
@@ -58,18 +57,7 @@ export function OrdersPage() {
               <div className="row">
                 <h2>Table {o.tableNumber}</h2>
                 {!isClosed(o) && (
-                  <OriginMenu label={`Actions for order ${o.number}`}>
-                    {(close) => (
-                      <>
-                        {o.paid ? <p className="menu-note">Already paid</p> : (
-                          <button type="button" onClick={() => { run(() => markPaid(o.id)); close() }}>Mark as paid</button>
-                        )}
-                        {canCancel(o) && (
-                          <HoldButton label="Hold to cancel order" onConfirm={() => { run(() => cancelOrder(o.id)); close() }} />
-                        )}
-                      </>
-                    )}
-                  </OriginMenu>
+                  <OrderActions order={o} run={run} />
                 )}
               </div>
               <p className="ticket-meta">

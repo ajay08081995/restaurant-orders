@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { RESTAURANT_NAME } from '../brand'
 import { cloud, signOutOwner, useOwnerAccess, useStore } from '../store/store'
+import { HomeIcon, MenuIcon, OrdersIcon, SignOutIcon, TablesIcon } from '../ui/icons'
+import { SkeletonHandoff } from '../ui/SkeletonHandoff'
 import { OfflineBar } from '../ui/shared'
 import { SignIn } from './SignIn'
 
@@ -21,27 +23,34 @@ export function OwnerLayout() {
 
   return (
     <div className="owner">
-      <header className="owner-head">
+      <header className="owner-side">
         <Link to="/" className="brand">{RESTAURANT_NAME}</Link>
         <nav aria-label="Owner">
-          <NavLink to="orders">Orders{waiting > 0 && <span className="tab-count">{waiting}</span>}</NavLink>
-          <NavLink to="tables">Tables</NavLink>
-          <NavLink to="menu">Menu</NavLink>
-          {cloud && <button type="button" onClick={() => signOutOwner()}>Sign out</button>}
+          <NavLink to="dashboard"><HomeIcon /><span>Dashboard</span></NavLink>
+          <NavLink to="orders"><OrdersIcon /><span>Orders</span>{waiting > 0 && <span className="tab-count">{waiting}</span>}</NavLink>
+          <NavLink to="tables"><TablesIcon /><span>Tables</span></NavLink>
+          <NavLink to="menu"><MenuIcon /><span>Menu</span></NavLink>
         </nav>
+        {cloud && <button type="button" className="sign-out" onClick={() => signOutOwner()}><SignOutIcon /> Sign out</button>}
       </header>
-      {offline && <OfflineBar />}
-      <main className="owner-main">
-        {status === 'ready' && <Outlet />}
-        {status === 'loading' && <p className="empty" role="status">Loading…</p>}
-        {status === 'error' && (
-          <div className="empty" role="alert">
-            <p>{message}</p>
-            <p>If this keeps happening, check that this is the owner's account and that the database rules are published.</p>
-            <button type="button" className="btn primary" onClick={() => location.reload()}>Try again</button>
-          </div>
-        )}
-      </main>
+      <div className="owner-body">
+        {offline && <OfflineBar />}
+        <main className="owner-main">
+          {status === 'ready' && <Outlet />}
+          {status === 'loading' && (
+            <div className="menu-grid" role="status" aria-label="Loading">
+              {[0, 1, 2, 3, 4, 5].map((i) => <SkeletonHandoff key={i} ready={false}><div className="dish-space" /></SkeletonHandoff>)}
+            </div>
+          )}
+          {status === 'error' && (
+            <div className="empty" role="alert">
+              <p>{message}</p>
+              <p>If this keeps happening, check that this is the owner's account and that the database rules are published.</p>
+              <button type="button" className="btn primary" onClick={() => location.reload()}>Try again</button>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   )
 }

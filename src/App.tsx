@@ -4,6 +4,7 @@ import { CreditsPage } from './CreditsPage'
 import { MenuPage } from './customer/MenuPage'
 import { OrderStatusPage } from './customer/OrderStatusPage'
 import { TableLayout } from './customer/TableLayout'
+import { DashboardPage } from './owner/DashboardPage'
 import { MenuAdminPage } from './owner/MenuAdminPage'
 import { OrdersPage } from './owner/OrdersPage'
 import { OwnerLayout } from './owner/OwnerLayout'
@@ -20,7 +21,7 @@ function StartPage() {
         {photo && <img className="start-photo" src={photo} alt="Chicken biryani with saffron rice and herbs" />}
         <h1>{RESTAURANT_NAME}</h1>
         <p>Scan the code on your table to see the menu, order your food and follow it from the kitchen.</p>
-        <Link className="btn" to="/owner/orders">Owner sign in</Link>
+        <Link className="btn" to="/owner">Owner sign in</Link>
       </main>
     )
   }
@@ -29,7 +30,7 @@ function StartPage() {
       {photo && <img className="start-photo" src={photo} alt="Chicken biryani with saffron rice and herbs" />}
       <h1>{RESTAURANT_NAME}</h1>
       <p>Open the owner area in one tab and a table in another to see orders move between them.</p>
-      <Link className="btn primary" to="/owner/orders">Open owner area</Link>
+      <Link className="btn primary" to="/owner">Open owner area</Link>
       <h2>Open a table as a customer</h2>
       <div className="start-tables">
         {tables.map((t) => (
@@ -50,7 +51,8 @@ export function App() {
         <Route path="orders" element={<OrderStatusPage />} />
       </Route>
       <Route path="/owner" element={<OwnerLayout />}>
-        <Route index element={<Navigate to="orders" replace />} />
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="tables" element={<TablesPage />} />
         <Route path="menu" element={<MenuAdminPage />} />

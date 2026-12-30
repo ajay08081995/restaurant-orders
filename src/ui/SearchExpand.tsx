@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { SearchIcon, XIcon } from './icons'
 
-/** 1. Search expand: an icon button that grows into a search field. */
+/** 1. Search expand: an icon button that grows into a search field. On a phone it takes the whole row. */
 export function SearchExpand({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   const [open, setOpen] = useState(value !== '')
   const input = useRef<HTMLInputElement>(null)
@@ -16,7 +16,7 @@ export function SearchExpand({ value, onChange, label }: { value: string; onChan
 
   return (
     <motion.div
-      className="search"
+      className={`search ${open ? 'is-open' : ''}`}
       role="search"
       initial={false}
       animate={{ width: open ? '100%' : '48px' }}

@@ -247,18 +247,20 @@ function connectOwner() {
   let c: ReturnType<typeof connection> | undefined
   const stopAuth = onAuthStateChanged(auth, (user) => {
     c?.close()
-    c = connection(['menu', 'tables', 'open', 'closed'])
+    c = connection(['menu', 'tables', 'open', 'closed', 'today'])
     const mine = c
     if (!user) return mine.set({ status: 'signed-out', offline: false })
     const fail = (e: unknown) => mine.fail(e)
     let open: Order[] = []
     let closed: Order[] = []
-    const orders = (source: 'open' | 'closed') => (snap: QuerySnapshot) => {
+    let today: Order[] = []
+    const orders = (source: 'open' | 'closed' | 'today') => (snap: QuerySnapshot) => {
       const list = snap.docs.map(orderFrom)
       if (source === 'open') open = list
-      else closed = list
+      else if (source === 'closed') closed = list
+      else today = list
       mine.update(source, snap.metadata.fromCache, {
-        orders: source === 'open' ? mergeOrders(closed, open) : mergeOrders(open, closed),
+        orders: source === 'open' ? mergeOrders(closed, today, open) : mergeOrders(open, closed, today),
       })
     }
     mine.stops.push(
@@ -274,6 +276,13 @@ function connectOwner() {
         query(collectionGroup(db, 'orders'), where('open', '==', false), orderBy('createdAt', 'desc'), limit(CLOSED_SHOWN)),
         watch,
         orders('closed'),
+        fail,
+      ),
+      // The dashboard adds up the whole day, which can be more than CLOSED_SHOWN orders.
+      onSnapshot(
+        query(collectionGroup(db, 'orders'), where('open', '==', false), where('createdAt', '>=', Timestamp.fromMillis(new Date().setHours(0, 0, 0, 0))), orderBy('createdAt', 'desc')),
+        watch,
+        orders('today'),
         fail,
       ),
     )

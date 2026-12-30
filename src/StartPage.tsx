@@ -2,13 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RESTAURANT_NAME } from './brand'
 import { photoFile, photoOf } from './photos'
+import { publicUrl } from './store/config'
 import { cloud, useMenu, useStore } from './store/store'
 import type { MenuItem } from './store/types'
 import { ArrowIcon, LeafIcon, PlateIcon, ScanIcon, WalletIcon } from './ui/icons'
+import { ShareWebsite } from './ui/ShareSheet'
 import { money, VegMark } from './ui/shared'
 
 const [first, ...rest] = RESTAURANT_NAME.split(' ')
-const Wordmark = () => (
+export const Wordmark = () => (
   <span className="wordmark" role="img" aria-label={RESTAURANT_NAME}>
     <span aria-hidden="true">{first}</span>
     {rest.length > 0 && <small aria-hidden="true">{rest.join(' ')}</small>}
@@ -42,6 +44,7 @@ export function StartPage() {
   const { tables } = useStore()
   const menu = useMenu()
   const [all, setAll] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const available = menu.filter((m) => m.available)
   const shown = all ? available : favourites(menu)
 
@@ -53,6 +56,7 @@ export function StartPage() {
           {shown.length > 0 && <a href="#menu">Menu</a>}
           <a href="#about">About</a>
           <a href="#order">How to order</a>
+          <Link to="/contact">Contact us</Link>
         </nav>
         <Link className="btn round" to="/owner">{cloud ? 'Owner sign in' : 'Open owner area'}</Link>
       </header>
@@ -66,6 +70,7 @@ export function StartPage() {
             <div className="home-actions">
               {shown.length > 0 && <a className="btn primary round" href="#menu">See our menu <ArrowIcon /></a>}
               <a className="btn round clear" href="#order">How to order</a>
+              <button type="button" className="btn round clear" onClick={() => setSharing(true)}>Share website</button>
             </div>
             {!cloud && (
               <div className="start-tables">
@@ -110,8 +115,9 @@ export function StartPage() {
       <footer className="home-foot">
         <Wordmark />
         <p>Have an allergy? Tell our staff before you order.</p>
-        <Link to="/credits">Photo credits</Link>
+        <nav aria-label="More"><Link to="/contact">Contact us</Link><Link to="/credits">Photo credits</Link></nav>
       </footer>
+      {sharing && <ShareWebsite url={publicUrl} onClose={() => setSharing(false)} />}
     </div>
   )
 }

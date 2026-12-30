@@ -8,6 +8,7 @@ import type { Table } from '../store/types'
 import { HoldButton } from '../ui/HoldButton'
 import { MagneticButton } from '../ui/MagneticButton'
 import { OriginMenu } from '../ui/OriginMenu'
+import { ShareSheet, ShareWebsite } from '../ui/ShareSheet'
 import { useAction } from '../ui/shared'
 
 const linkFor = (t: Table) => `${publicUrl}/table/${t.id}`
@@ -52,15 +53,19 @@ export function TablesPage() {
   const { run, notice, busy } = useAction()
   const [typed, setTyped] = useState<string | null>(null)
   const [printing, setPrinting] = useState<Table[] | null>(null)
+  const [sharing, setSharing] = useState<Table | 'website' | null>(null)
   const number = typed ?? String(nextTableNumber(state))
 
   return (
     <>
       <div className="page-head">
         <h1>Tables</h1>
-        {state.tables.length > 0 && (
-          <button type="button" className="btn" onClick={() => setPrinting(state.tables)}>Print all codes</button>
-        )}
+        <div className="page-actions">
+          <button type="button" className="btn" onClick={() => setSharing('website')}>Share website</button>
+          {state.tables.length > 0 && (
+            <button type="button" className="btn" onClick={() => setPrinting(state.tables)}>Print all codes</button>
+          )}
+        </div>
       </div>
       <form
         className="add-table"
@@ -111,11 +116,24 @@ export function TablesPage() {
                 <span className="muted">{open ? `${open} open ${open === 1 ? 'order' : 'orders'}` : 'Free'}</span>
                 <a className="link" href={linkFor(t)} target="_blank" rel="noreferrer">Open menu</a>
               </div>
+              <button type="button" className="btn" onClick={() => setSharing(t)}>Share QR code</button>
             </article>
           )
         })}
       </div>
       {!state.tables.length && <p className="empty">No tables yet. Add one and its code is made for you.</p>}
+      {sharing === 'website' && <ShareWebsite url={publicUrl} onClose={() => setSharing(null)} />}
+      {sharing && sharing !== 'website' && (
+        <ShareSheet
+          title={`Share table ${sharing.number}`}
+          heading={`Table ${sharing.number}`}
+          text={`Order at table ${sharing.number}, ${RESTAURANT_NAME}:`}
+          url={linkFor(sharing)}
+          fileName={`table-${sharing.number}-qr.png`}
+          note={`Anyone with this code can order to table ${sharing.number}, even from outside. Share it only with guests at the table or your staff.`}
+          onClose={() => setSharing(null)}
+        />
+      )}
       {printing && <PrintSheet tables={printing} onDone={() => setPrinting(null)} />}
     </>
   )

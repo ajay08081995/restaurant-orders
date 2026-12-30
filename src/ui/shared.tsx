@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { photoOf } from '../photos'
 import { StoreError } from '../store/store'
 
 const rupees = (digits: number) =>
@@ -65,11 +66,14 @@ export function useAction() {
   return { run, notice, busy: pending > 0 }
 }
 
-export const Picture = ({ image, className = '' }: { image: string; className?: string }) => (
-  <span className={`picture ${className}`} aria-hidden="true">
-    {/^https?:\/\//.test(image) ? <img src={image} alt="" loading="lazy" draggable={false} /> : image}
-  </span>
-)
+export function Picture({ item, className = '' }: { item: { name: string; image: string }; className?: string }) {
+  const photo = photoOf(item)
+  return (
+    <span className={`picture ${className}`} aria-hidden="true">
+      {photo ? <img src={photo} alt="" loading="lazy" draggable={false} /> : item.image}
+    </span>
+  )
+}
 
 export const VegMark = ({ veg }: { veg: boolean }) => (
   <span className={`veg-mark ${veg ? '' : 'non'}`} role="img" aria-label={veg ? 'Veg' : 'Non-veg'} />

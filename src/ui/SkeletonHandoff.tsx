@@ -5,22 +5,20 @@ import type { ReactNode } from 'react'
  * 2. Skeleton handoff: the real content is laid out from the start and the
  * placeholder sits exactly on top, so swapping them cannot shift the page.
  */
-export function SkeletonHandoff({ ready, index = 0, children }: { ready: boolean; index?: number; children: ReactNode }) {
-  const delay = Math.min(index, 8) * 0.045
+export function SkeletonHandoff({ ready, children }: { ready: boolean; children: ReactNode }) {
   return (
     <div className="handoff">
       <motion.div
         className="handoff-content"
         inert={!ready}
         initial={false}
-        animate={{ opacity: ready ? 1 : 0, y: ready ? 0 : 6 }}
-        transition={{ duration: 0.35, delay }}
+        animate={{ opacity: ready ? 1 : 0, y: ready ? 0 : 8 }}
       >
         {children}
       </motion.div>
       <AnimatePresence initial={false}>
         {!ready && (
-          <motion.div className="skeleton" aria-hidden="true" exit={{ opacity: 0 }} transition={{ duration: 0.35, delay }}>
+          <motion.div className="skeleton" aria-hidden="true" exit={{ opacity: 0 }}>
             <span className="sk-image" />
             <span className="sk-lines"><i /><i /><i /></span>
           </motion.div>

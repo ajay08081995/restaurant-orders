@@ -19,8 +19,7 @@ export function SearchExpand({ value, onChange, label }: { value: string; onChan
       className="search"
       role="search"
       initial={false}
-      animate={{ width: open ? '100%' : '44px' }}
-      transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+      animate={{ width: open ? '100%' : '48px' }}
     >
       <button
         ref={trigger}

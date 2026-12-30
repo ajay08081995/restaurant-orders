@@ -27,7 +27,6 @@ export function TabPills({ tabs, value, onChange, label }: { tabs: Tab[]; value:
           className="tab-pill"
           initial={false}
           animate={pill}
-          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
         />
       )}
       {tabs.map((t) => (

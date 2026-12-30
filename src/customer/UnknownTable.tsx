@@ -1,6 +1,6 @@
 export const UnknownTable = () => (
   <main className="start">
-    <h1>This table isn't available</h1>
-    <p>The table may have been removed, or its code is out of date. Please ask the staff to take your order.</p>
+    <h1>This code no longer works</h1>
+    <p>Please ask our staff for a new one, or give them your order.</p>
   </main>
 )

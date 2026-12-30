@@ -23,7 +23,7 @@ export function CartSheet({ tableId, lines, onQty, onClose, onPlaced }: {
   const soldOut = list.some((l) => !l.available)
 
   return (
-    <Modal title="Your cart" onClose={onClose} locked={busy}>
+    <Modal title="Your order" onClose={onClose} locked={busy}>
       <ul className="cart-lines" inert={busy}>
         {list.map((l) => (
           <li key={l.id}>
@@ -39,13 +39,13 @@ export function CartSheet({ tableId, lines, onQty, onClose, onPlaced }: {
           </li>
         ))}
       </ul>
-      {!list.length && <p className="empty">Your cart is empty.</p>}
+      {!list.length && <p className="empty">Nothing here yet. Add a dish from the menu.</p>}
       <div className="total"><span>Total</span><strong>{money(cartTotal(list))}</strong></div>
       <p className="muted">Pay at the counter after your meal.</p>
-      {soldOut && <p className="notice error">Remove the sold-out item to continue.</p>}
+      {soldOut && <p className="notice error">One dish has just sold out. Remove it to place your order.</p>}
       <div role="alert">{error && !soldOut && <p className="notice error">{error}</p>}</div>
       <ProgressButton
-        label="Confirm order"
+        label="Place order"
         disabled={!list.length || soldOut}
         onBusy={(b) => {
           setBusy(b)

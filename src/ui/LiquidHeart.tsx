@@ -12,13 +12,12 @@ export function LiquidHeart({ liked, onToggle, name }: { liked: boolean; onToggl
       <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
         <clipPath id={clip}><path d={HEART} /></clipPath>
         <g clipPath={`url(#${clip})`}>
-          <motion.g initial={false} animate={{ y: liked ? 0 : 23 }} transition={{ duration: 0.8, ease: [0.3, 0, 0.3, 1] }}>
+          <motion.g initial={false} animate={{ y: liked ? 0 : 23 }}>
             <motion.path
               d={WAVE}
               fill="var(--chilli)"
               initial={false}
               animate={{ x: liked ? 24 : 0 }}
-              transition={{ duration: 0.9, ease: 'linear' }}
             />
           </motion.g>
         </g>

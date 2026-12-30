@@ -71,7 +71,7 @@ export function MenuAdminPage() {
           <ul>
             {menu.filter((m) => m.category === c).map((m) => (
               <li key={m.id} className={m.available ? '' : 'unavailable'}>
-                <Picture image={m.image} className="small" />
+                <Picture item={m} className="small" />
                 <div className="admin-name">
                   <strong><VegMark veg={m.isVeg} /> {m.name}</strong>
                   <span className="muted">{money(m.price)}{!m.available && ' · Sold out'}</span>

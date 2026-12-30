@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { RESTAURANT_NAME } from './brand'
+import { CreditsPage } from './CreditsPage'
 import { MenuPage } from './customer/MenuPage'
 import { OrderStatusPage } from './customer/OrderStatusPage'
 import { TableLayout } from './customer/TableLayout'
@@ -7,21 +8,25 @@ import { MenuAdminPage } from './owner/MenuAdminPage'
 import { OrdersPage } from './owner/OrdersPage'
 import { OwnerLayout } from './owner/OwnerLayout'
 import { TablesPage } from './owner/TablesPage'
+import { photoFile } from './photos'
 import { cloud, useStore } from './store/store'
 
 function StartPage() {
   const { tables } = useStore()
+  const photo = photoFile('hero')
   if (cloud) {
     return (
       <main className="start">
+        {photo && <img className="start-photo" src={photo} alt="Chicken biryani with saffron rice and herbs" />}
         <h1>{RESTAURANT_NAME}</h1>
-        <p>Scan the code on your table to see the menu and order.</p>
+        <p>Scan the code on your table to see the menu, order your food and follow it from the kitchen.</p>
         <Link className="btn" to="/owner/orders">Owner sign in</Link>
       </main>
     )
   }
   return (
     <main className="start">
+      {photo && <img className="start-photo" src={photo} alt="Chicken biryani with saffron rice and herbs" />}
       <h1>{RESTAURANT_NAME}</h1>
       <p>Open the owner area in one tab and a table in another to see orders move between them.</p>
       <Link className="btn primary" to="/owner/orders">Open owner area</Link>
@@ -50,6 +55,7 @@ export function App() {
         <Route path="tables" element={<TablesPage />} />
         <Route path="menu" element={<MenuAdminPage />} />
       </Route>
+      <Route path="/credits" element={<CreditsPage />} />
       <Route path="*" element={<main className="start"><h1>Page not found</h1><Link className="btn primary" to="/">Go to start</Link></main>} />
     </Routes>
   )

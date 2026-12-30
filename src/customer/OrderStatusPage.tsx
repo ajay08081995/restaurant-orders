@@ -7,12 +7,12 @@ import { ago, money, useNow } from '../ui/shared'
 import { UnknownTable } from './UnknownTable'
 
 const MESSAGE: Record<OrderStatus, string> = {
-  placed: 'Waiting for the restaurant to accept',
+  placed: 'Sent. We will accept it shortly',
   accepted: 'Accepted. The kitchen will start soon',
-  preparing: 'Your food is being cooked',
-  ready: 'Ready. It is on its way to your table',
-  served: 'Served. Please pay at the counter',
-  cancelled: 'Cancelled by the restaurant. Please ask the staff',
+  preparing: 'We are cooking your food now',
+  ready: 'Ready. We are bringing it to your table',
+  served: 'Enjoy your meal. Pay at the counter when you are done',
+  cancelled: 'We had to cancel this order. Please speak to our staff',
 }
 
 export function OrderStatusPage() {
@@ -30,7 +30,7 @@ export function OrderStatusPage() {
           <p>Table {table.number}</p>
           <h1>Your orders</h1>
         </div>
-        <Link className="btn on-dark" to={`/table/${tableId}`}><BackIcon /> Menu</Link>
+        <Link className="btn" to={`/table/${tableId}`}><BackIcon /> Menu</Link>
       </header>
       <main className="status-main">
         {mine.map((o) => {
@@ -49,7 +49,7 @@ export function OrderStatusPage() {
                   {FLOW.map((s, i) => (
                     <li key={s} className={i <= step ? 'reached' : ''} aria-current={i === step ? 'step' : undefined}>
                       <span className="step-bar">
-                        <motion.i initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} transition={{ duration: 0.5 }} />
+                        <motion.i initial={false} animate={{ scaleX: i <= step ? 1 : 0 }} />
                       </span>
                       {STATUS_LABEL[s]}
                     </li>
@@ -67,7 +67,7 @@ export function OrderStatusPage() {
         })}
         {!mine.length && (
           <div className="empty">
-            <p>No open orders for this table.</p>
+            <p>Nothing ordered yet. Choose your dishes and they will show here.</p>
             <Link className="btn primary" to={`/table/${tableId}`}>See the menu</Link>
           </div>
         )}

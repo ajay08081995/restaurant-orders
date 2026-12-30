@@ -19,9 +19,9 @@ export function OriginMenu({ label, children }: { label: string; children: (clos
     const up = window.innerHeight - r.bottom < 240 && r.top > 240
     const alignRight = r.left > window.innerWidth / 2
     setPlace({
-      ...(up ? { bottom: window.innerHeight - r.top + 6 } : { top: r.bottom + 6 }),
+      ...(up ? { bottom: window.innerHeight - r.top + 8 } : { top: r.bottom + 8 }),
       ...(alignRight ? { right: document.documentElement.clientWidth - r.right } : { left: r.left }),
-      transformOrigin: `${alignRight ? 'calc(100% - 22px)' : '22px'} ${up ? '100%' : '0%'}`,
+      transformOrigin: `${alignRight ? 'calc(100% - 24px)' : '24px'} ${up ? '100%' : '0%'}`,
     })
   }
 
@@ -80,8 +80,7 @@ export function OriginMenu({ label, children }: { label: string; children: (clos
               onKeyDown={onKeyDown}
               initial={{ opacity: 0, scale: 0.4 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.12 } }}
-              transition={{ type: 'spring', stiffness: 520, damping: 32 }}
+              exit={{ opacity: 0, scale: 0.6 }}
             >
               {children(close)}
             </motion.div>

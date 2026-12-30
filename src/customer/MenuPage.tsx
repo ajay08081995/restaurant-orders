@@ -82,7 +82,7 @@ export function MenuPage() {
           <p>{RESTAURANT_NAME}</p>
           <h1>Table {table.number}</h1>
         </div>
-        <Link className="btn on-dark" to="orders">
+        <Link className="btn" to="orders">
           Your orders{openOrders > 0 && <span className="tab-count">{openOrders}</span>}
         </Link>
       </header>
@@ -108,15 +108,17 @@ export function MenuPage() {
         {notice}
         {browsing && state.menu.some((m) => m.available) && (
           <section>
-            <h2>{hasOrders ? 'Popular' : 'Start here'}</h2>
+            <h2>{hasOrders ? 'Ordered most' : 'Start here'}</h2>
             <TiltRow label={hasOrders ? 'Popular items' : 'Suggested items'}>
               {popular(state).map((m) => (
                 <TiltCard key={m.id}>
-                  <Picture image={m.image} className="large" />
-                  <strong>{m.name}</strong>
-                  <div className="row">
-                    <span className="price">{money(m.price)}</span>
-                    {control(m)}
+                  <Picture item={m} />
+                  <div className="tilt-body">
+                    <h3><VegMark veg={m.isVeg} /> {m.name}</h3>
+                    <div className="buy">
+                      <span className="price">{money(m.price)}</span>
+                      {control(m)}
+                    </div>
                   </div>
                 </TiltCard>
               ))}
@@ -126,14 +128,14 @@ export function MenuPage() {
         <section aria-busy={!ready}>
           <h2>{browsing ? 'Full menu' : `${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}</h2>
           <div className="menu-grid">
-            {shown.map((m, i) => (
-              <SkeletonHandoff key={m.id} ready={ready} index={i}>
+            {shown.map((m) => (
+              <SkeletonHandoff key={m.id} ready={ready}>
                 <article className={`dish ${m.available ? '' : 'unavailable'}`}>
-                  <Picture image={m.image} />
+                  <Picture item={m} />
                   <div className="dish-text">
                     <h3><VegMark veg={m.isVeg} /> {m.name}</h3>
                     <p>{m.description}</p>
-                    <div className="row">
+                    <div className="buy">
                       <span className="price">{money(m.price)}</span>
                       {control(m)}
                     </div>
@@ -145,17 +147,22 @@ export function MenuPage() {
           </div>
           {!shown.length && (
             <p className="empty">
-              {activeTab === 'saved' && !q ? 'Tap the heart on a dish to save it here.' : 'No dishes match. Try another search or category.'}
+              {activeTab === 'saved' && !q ? 'Nothing saved yet. Tap the heart on a dish to keep it here.' : 'No dishes match. Try a shorter word, or choose All.'}
             </p>
           )}
         </section>
+        <footer className="menu-foot">
+          <p>Have an allergy? Tell our staff before you order.</p>
+          <p>Pay at the counter after your meal.</p>
+          <Link className="link" to="/credits">Photo credits</Link>
+        </footer>
       </main>
 
       <AnimatePresence>
         {count > 0 && (
-          <motion.div className="cart-bar" initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}>
+          <motion.div className="cart-bar" initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }}>
             <MagneticButton className="wide" onClick={() => setCartOpen(true)}>
-              <span>View cart · {count} {count === 1 ? 'item' : 'items'}</span>
+              <span>View order · {count} {count === 1 ? 'item' : 'items'}</span>
               <span>{money(cartTotal(lines))}</span>
             </MagneticButton>
           </motion.div>

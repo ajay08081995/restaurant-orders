@@ -1,11 +1,13 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { MOTION } from './motion'
 
 type Phase = 'idle' | 'busy' | 'done'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
  * 7. Button to progress: collapses into a bar that fills, then becomes a tick.
+ * The bar shows real waiting time, so it is the one fill longer than 150ms.
  * `action` runs while the bar fills; if it fails, the button comes back.
  */
 export function ProgressButton({ label, disabled, action, onBusy, onDone, onError }: {
@@ -29,7 +31,7 @@ export function ProgressButton({ label, disabled, action, onBusy, onDone, onErro
   const run = async () => {
     setPhase('busy')
     onBusy(true)
-    const [result] = await Promise.allSettled([(async () => action())(), wait(quick ? 200 : 1200)])
+    const [result] = await Promise.allSettled([(async () => action())(), wait(quick ? 200 : 700)])
     if (!mounted.current) return
     if (result.status === 'rejected') {
       setPhase('idle')
@@ -50,16 +52,15 @@ export function ProgressButton({ label, disabled, action, onBusy, onDone, onErro
         disabled={disabled || phase !== 'idle'}
         onClick={run}
         initial={false}
-        animate={{ height: phase === 'busy' ? 12 : 52, width: phase === 'done' ? '52px' : '100%' }}
-        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        animate={{ height: phase === 'busy' ? 8 : 56, width: phase === 'done' ? '56px' : '100%' }}
       >
         {phase === 'idle' && label}
         {phase === 'busy' && (
-          <motion.span className="progress-fill" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 1.1, ease: [0.4, 0, 0.3, 1] }} />
+          <motion.span className="progress-fill" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: 0.65, ease: [0.4, 0, 0.3, 1] }} />
         )}
         {phase === 'done' && (
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <motion.path d="M5 13l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, delay: 0.12 }} />
+            <motion.path d="M5 13l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ ...MOTION, delay: 0.15 }} />
           </svg>
         )}
       </motion.button>

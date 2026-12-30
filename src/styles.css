@@ -349,6 +349,7 @@ p.notice:not(.error) { display: block; overflow-wrap: anywhere; }
   #root, .menu { display: none; }
   .print-sheet { display: flex; flex-wrap: wrap; gap: 10mm; }
   .print-card { width: 80mm; padding: 6mm; border: 1px dashed #888; text-align: center; break-inside: avoid; }
+  .print-name { font: 700 var(--text-2xl) var(--display); letter-spacing: -0.02em; color: var(--accent); overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {

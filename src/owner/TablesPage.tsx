@@ -1,6 +1,7 @@
 import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { RESTAURANT_NAME } from '../brand'
 import { publicUrl } from '../store/config'
 import { addTable, cloud, isClosed, nextTableNumber, removeTable, useStore } from '../store/store'
 import type { Table } from '../store/types'
@@ -35,6 +36,7 @@ function PrintSheet({ tables, onDone }: { tables: Table[]; onDone: () => void })
     <div className="print-sheet">
       {tables.map((t) => (
         <div key={t.id} className="print-card">
+          <p className="print-name">{RESTAURANT_NAME}</p>
           <h2>Table {t.number}</h2>
           <QRCodeSVG value={linkFor(t)} size={240} marginSize={2} />
           <p>Scan to see the menu and order</p>

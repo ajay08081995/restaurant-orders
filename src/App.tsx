@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { RESTAURANT_NAME } from './brand'
 import { MenuPage } from './customer/MenuPage'
 import { OrderStatusPage } from './customer/OrderStatusPage'
 import { TableLayout } from './customer/TableLayout'
@@ -13,7 +14,7 @@ function StartPage() {
   if (cloud) {
     return (
       <main className="start">
-        <h1>Curry Leaf</h1>
+        <h1>{RESTAURANT_NAME}</h1>
         <p>Scan the code on your table to see the menu and order.</p>
         <Link className="btn" to="/owner/orders">Owner sign in</Link>
       </main>
@@ -21,7 +22,7 @@ function StartPage() {
   }
   return (
     <main className="start">
-      <h1>Curry Leaf</h1>
+      <h1>{RESTAURANT_NAME}</h1>
       <p>Open the owner area in one tab and a table in another to see orders move between them.</p>
       <Link className="btn primary" to="/owner/orders">Open owner area</Link>
       <h2>Open a table as a customer</h2>

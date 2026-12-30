@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { RESTAURANT_NAME } from '../brand'
 import { cloud, signOutOwner, useOwnerAccess, useStore } from '../store/store'
 import { OfflineBar } from '../ui/shared'
 import { SignIn } from './SignIn'
@@ -10,9 +11,9 @@ export function OwnerLayout() {
 
   // Lets the owner notice a new order while looking at another tab.
   useEffect(() => {
-    document.title = waiting ? `(${waiting}) New orders` : 'Curry Leaf: owner'
+    document.title = waiting ? `(${waiting}) New orders` : `${RESTAURANT_NAME}: owner`
     return () => {
-      document.title = 'Curry Leaf'
+      document.title = RESTAURANT_NAME
     }
   }, [waiting])
 
@@ -21,7 +22,7 @@ export function OwnerLayout() {
   return (
     <div className="owner">
       <header className="owner-head">
-        <Link to="/" className="brand">Curry Leaf</Link>
+        <Link to="/" className="brand">{RESTAURANT_NAME}</Link>
         <nav aria-label="Owner">
           <NavLink to="orders">Orders{waiting > 0 && <span className="tab-count">{waiting}</span>}</NavLink>
           <NavLink to="tables">Tables</NavLink>

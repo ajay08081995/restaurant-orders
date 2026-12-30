@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { RESTAURANT_NAME } from '../brand'
 import { cartTotal, cloud, setCartQty, toggleFavourite, useStore, visibleToCustomer } from '../store/store'
 import type { MenuItem, State } from '../store/types'
 import { LiquidHeart } from '../ui/LiquidHeart'
@@ -78,7 +79,7 @@ export function MenuPage() {
     <div className="customer">
       <header className="guest-head">
         <div>
-          <p>Curry Leaf</p>
+          <p>{RESTAURANT_NAME}</p>
           <h1>Table {table.number}</h1>
         </div>
         <Link className="btn on-dark" to="orders">

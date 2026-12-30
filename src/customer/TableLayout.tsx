@@ -1,4 +1,5 @@
 import { Outlet, useParams } from 'react-router-dom'
+import { RESTAURANT_NAME } from '../brand'
 import { useTableAccess } from '../store/store'
 import { OfflineBar } from '../ui/shared'
 import { SkeletonHandoff } from '../ui/SkeletonHandoff'
@@ -24,7 +25,7 @@ export function TableLayout() {
       {offline && <OfflineBar />}
       {status === 'ready' ? <Outlet /> : (
         <div className="customer" role="status" aria-label="Loading the menu">
-          <header className="guest-head"><div><p>Curry Leaf</p><h1>Menu</h1></div></header>
+          <header className="guest-head"><div><p>{RESTAURANT_NAME}</p><h1>Menu</h1></div></header>
           <main className="menu-main">
             <div className="menu-grid">
               {[0, 1, 2, 3, 4, 5].map((i) => <SkeletonHandoff key={i} ready={false}><div className="dish-space" /></SkeletonHandoff>)}

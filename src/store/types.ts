@@ -29,6 +29,8 @@ export type Order = {
   /** The guest's mobile number, if they gave one. Only the owner receives it. */
   phone?: string
   cancelledAt?: number
+  /** Set when the guest cancelled it, not the owner. */
+  cancelledBy?: 'guest'
 }
 
 /** Item id -> quantity. */

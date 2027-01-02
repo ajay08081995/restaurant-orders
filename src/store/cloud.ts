@@ -22,7 +22,7 @@ import type { Access, FreeTables } from './backend'
 import { firebaseConfig, useEmulator } from './config'
 import { onDeviceChange, readDevice, writeDevice, type Device } from './device'
 import {
-  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
+  advanced, cartTotal, checkCancel, checkGuestCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
   type MenuItemInput,
 } from './logic'
 import { seedState } from './seed'
@@ -48,6 +48,7 @@ const ordersRef = (tableId: string) => collection(db, 'tables', tableId, 'orders
 const MAX_DISHES = 15
 const CLOSED_SHOWN = 50
 const CONTACTS_KEPT = 200
+const CANCEL_KEYS_KEPT = 20
 
 // ---------- State ----------
 
@@ -120,6 +121,7 @@ const toOrder = (id: string, tableId: string, d: DocumentData): Order => ({
   paid: d.paid,
   createdAt: millis(d.createdAt),
   ...(d.cancelledAt && { cancelledAt: millis(d.cancelledAt) }),
+  ...(d.cancelledBy === 'guest' && { cancelledBy: 'guest' as const }),
 })
 
 const orderFrom = (d: QueryDocumentSnapshot) =>
@@ -411,6 +413,13 @@ async function withRetry(work: () => Promise<void>) {
   }
 }
 
+/** Undefined on a plain http address, where browsers turn hashing off. Such orders only staff can cancel. */
+async function sha256(text: string) {
+  if (!crypto.subtle) return undefined
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 export function placeOrder(tableId: string, typedPhone?: string) {
   const seen = new Map(state.menu.map((m) => [m.id, m]))
   // Dishes deleted from the menu are not shown in the cart, so they are not ordered.
@@ -421,6 +430,15 @@ export function placeOrder(tableId: string, typedPhone?: string) {
     const phone = cleanPhone(typedPhone)
     if (!cart.length) throw new StoreError('Your cart is empty.')
     if (cart.length > MAX_DISHES) throw new StoreError(`One order can have up to ${MAX_DISHES} different dishes. Please split it.`)
+    const cancelKey = newId() + newId()
+    const cancelHash = await sha256(cancelKey)
+    // Kept before sending, so a dropped reply does not lose it.
+    if (cancelHash) {
+      setDevice((d) => ({
+        ...d,
+        cancelKeys: Object.fromEntries([...Object.entries(d.cancelKeys), [ref.id, cancelKey]].slice(-CANCEL_KEYS_KEPT)),
+      }))
+    }
     await withRetry(() => runTransaction(db, async (tx) => {
       const [table, menu, counter] = [await tx.get(tableRef(tableId)), await tx.get(menuRef), await tx.get(counterRef)]
       if (!table.exists()) throw new StoreError('This table is no longer available. Please ask the staff.')
@@ -442,6 +460,7 @@ export function placeOrder(tableId: string, typedPhone?: string) {
         paid: false,
         open: true,
         createdAt: serverTimestamp(),
+        ...(cancelHash && { cancelHash }),
       })
       // Orders can be read by anyone at the table, so the number is kept apart from them.
       if (phone) tx.set(doc(contactsRef, ref.id), { tableId, phone, createdAt: serverTimestamp() })
@@ -450,6 +469,22 @@ export function placeOrder(tableId: string, typedPhone?: string) {
     setDevice((d) => ({ ...d, carts: { ...d.carts, [tableId]: {} } }))
   })
 }
+
+export const orderedHere = (id: string) => id in device.cancelKeys
+
+export const cancelMyOrder = (id: string) =>
+  attempt(async () => {
+    const known = state.orders.find((o) => o.id === id)
+    const cancelKey = device.cancelKeys[id]
+    if (!known || !cancelKey) throw new StoreError('Only the phone that placed this order can cancel it. Please ask our staff.')
+    const ref = doc(ordersRef(known.tableId), id)
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref)
+      if (!snap.exists()) throw new StoreError('That order no longer exists.')
+      checkGuestCancel(toOrder(id, known.tableId, snap.data()))
+      tx.update(ref, { status: 'cancelled', open: false, cancelledAt: serverTimestamp(), cancelledBy: 'guest', cancelKey })
+    })
+  })
 
 // ---------- Owner ----------
 

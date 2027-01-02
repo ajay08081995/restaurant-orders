@@ -114,3 +114,26 @@ test('a mobile number is optional, tidied, and refused when wrong', () => {
   expect(store.placeOrder(table().id, '98765 43210').phone).toBe('+919876543210')
   expect(order2Items()).not.toHaveProperty('phone')
 })
+
+test('a guest can cancel until the kitchen starts, and the owner is told who did', () => {
+  const first = order2Items()
+  store.cancelMyOrder(first.id)
+  expect(order()).toMatchObject({ status: 'cancelled', cancelledBy: 'guest' })
+  expect(store.isClosed(order())).toBe(true)
+  expect(() => store.cancelMyOrder(first.id)).toThrow('already cancelled')
+  expect(() => store.advanceOrder(first.id, 'placed')).toThrow('already cancelled')
+
+  const accepted = order2Items()
+  store.advanceOrder(accepted.id, 'placed')
+  store.cancelMyOrder(accepted.id)
+  expect(order()).toMatchObject({ status: 'cancelled', cancelledBy: 'guest' })
+  expect(() => store.advanceOrder(accepted.id, 'accepted')).toThrow('already cancelled')
+
+  const second = order2Items()
+  store.advanceOrder(second.id, 'placed')
+  store.advanceOrder(second.id, 'accepted')
+  expect(() => store.cancelMyOrder(second.id)).toThrow('already being prepared')
+  store.cancelOrder(second.id)
+  expect(order().status).toBe('cancelled')
+  expect(order()).not.toHaveProperty('cancelledBy')
+})

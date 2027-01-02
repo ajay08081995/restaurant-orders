@@ -1,9 +1,10 @@
 import { motion } from 'motion/react'
 import { Link, useParams } from 'react-router-dom'
-import { FLOW, STATUS_LABEL, useStore, visibleToCustomer } from '../store/store'
+import { cancelMyOrder, FLOW, guestCanCancel, orderedHere, STATUS_LABEL, useStore, visibleToCustomer } from '../store/store'
 import type { OrderStatus } from '../store/types'
+import { HoldButton } from '../ui/HoldButton'
 import { BackIcon } from '../ui/icons'
-import { ago, money, useNow } from '../ui/shared'
+import { ago, money, useAction, useNow } from '../ui/shared'
 import { UnknownTable } from './UnknownTable'
 
 const MESSAGE: Record<OrderStatus, string> = {
@@ -19,6 +20,7 @@ export function OrderStatusPage() {
   const { tableId = '' } = useParams()
   const { tables, orders } = useStore()
   const now = useNow()
+  const { run, notice } = useAction()
   const table = tables.find((t) => t.id === tableId)
   if (!table) return <UnknownTable />
   const mine = orders.filter((o) => o.tableId === tableId && visibleToCustomer(o, now)).reverse()
@@ -33,6 +35,7 @@ export function OrderStatusPage() {
         <Link className="btn" to={`/table/${tableId}`}><BackIcon /> Menu</Link>
       </header>
       <main className="status-main">
+        {notice}
         {mine.map((o) => {
           const step = FLOW.indexOf(o.status)
           return (
@@ -42,7 +45,7 @@ export function OrderStatusPage() {
                 <span className="muted">{ago(o.createdAt, now)}</span>
               </div>
               <p className={`status-line ${o.status}`} role="status">
-                {o.status === 'served' && o.paid ? 'Served and paid' : MESSAGE[o.status]}
+                {o.status === 'served' && o.paid ? 'Served and paid' : o.cancelledBy === 'guest' ? 'Cancelled, as you asked. Nothing to pay' : MESSAGE[o.status]}
               </p>
               {o.status !== 'cancelled' && (
                 <ol className="steps">
@@ -62,6 +65,13 @@ export function OrderStatusPage() {
                 ))}
               </ul>
               <div className="total"><span>Total{o.paid && ' (paid)'}</span><strong>{money(o.total)}</strong></div>
+              {guestCanCancel(o) && (orderedHere(o.id) ? (
+                <div className="cancel-row">
+                  <HoldButton label="Hold to cancel order" onConfirm={() => run(() => cancelMyOrder(o.id))} />
+                  <p>You can cancel until we start preparing it.</p>
+                </div>
+              ) : <p className="cancel-note">To cancel, use the phone that ordered, or ask our staff.</p>)}
+              {o.status === 'preparing' && <p className="cancel-note">We have started preparing this, so it can't be cancelled here. Please ask our staff.</p>}
             </article>
           )
         })}

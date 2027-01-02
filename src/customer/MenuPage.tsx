@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RESTAURANT_NAME } from '../brand'
 import { cartTotal, cloud, setCartQty, toggleFavourite, useStore, visibleToCustomer } from '../store/store'
 import type { MenuItem, State } from '../store/types'
+import { flyToOrder } from '../ui/flyToOrder'
+import { leanCards } from '../ui/leanCards'
 import { LiquidHeart } from '../ui/LiquidHeart'
 import { MagneticButton } from '../ui/MagneticButton'
 import { SearchExpand } from '../ui/SearchExpand'
@@ -106,7 +108,7 @@ export function MenuPage() {
         />
       </div>
 
-      <main className="menu-main">
+      <main className="menu-main" onClick={flyToOrder}>
         {notice}
         {browsing && state.menu.some((m) => m.available) && (
           <section>
@@ -129,7 +131,7 @@ export function MenuPage() {
         )}
         <section aria-busy={!ready}>
           <h2>{browsing ? 'Full menu' : `${shown.length} ${shown.length === 1 ? 'item' : 'items'}`}</h2>
-          <div className="menu-grid">
+          <div className="menu-grid" onPointerMove={leanCards} onPointerLeave={leanCards}>
             {shown.map((m, i) => (
               <SkeletonHandoff key={m.id} ready={ready} index={i}>
                 <article className={`dish ${m.available ? '' : 'unavailable'}`}>

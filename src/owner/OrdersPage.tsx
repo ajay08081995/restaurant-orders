@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
-import { advanceOrder, isClosed, markPaid, STATUS_LABEL, useStore } from '../store/store'
+import { advanceOrder, canCancel, cancelOrder, isClosed, markPaid, STATUS_LABEL, useStore } from '../store/store'
 import type { Order, OrderStatus } from '../store/types'
+import { HoldButton } from '../ui/HoldButton'
 import { TabPills } from '../ui/TabPills'
 import { ago, money, useAction, useNow } from '../ui/shared'
 import { OrderActions } from './OrderActions'
@@ -12,6 +13,9 @@ const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
   preparing: 'Mark ready',
   ready: 'Mark served',
 }
+
+/** How long a guest's own cancel stays announced above the orders. */
+const GUEST_CANCEL_SHOWN_MS = 10 * 60_000
 
 const FILTERS: { id: string; label: string; match: (o: Order) => boolean }[] = [
   { id: 'open', label: 'All open', match: (o) => !isClosed(o) },
@@ -33,6 +37,8 @@ export function OrdersPage() {
   const shown = orders.filter(match)
   if (filter === 'closed') shown.reverse()
 
+  const guestCancelled = orders.filter((o) => o.cancelledBy === 'guest' && now - (o.cancelledAt ?? 0) < GUEST_CANCEL_SHOWN_MS)
+
   return (
     <>
       <h1>Orders</h1>
@@ -43,6 +49,11 @@ export function OrdersPage() {
         tabs={FILTERS.map((f) => ({ id: f.id, label: f.label, count: f.id === 'closed' ? 0 : orders.filter(f.match).length }))}
       />
       {notice}
+      <div role="status">
+        {guestCancelled.map((o) => (
+          <p key={o.id} className="notice guest-cancel">The customer at Table {o.tableNumber} cancelled order {o.number} · {ago(o.cancelledAt!, now)}</p>
+        ))}
+      </div>
       <div className="tickets">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((o) => (
@@ -61,7 +72,7 @@ export function OrdersPage() {
                 )}
               </div>
               <p className="ticket-meta">
-                <span className={`badge ${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                <span className={`badge ${o.status}`}>{o.cancelledBy === 'guest' ? 'Cancelled by customer' : STATUS_LABEL[o.status]}</span>
                 {o.paid && <span className="badge paid">Paid</span>}
                 <span className="muted">Order {o.number} · {ago(o.createdAt, now)}</span>
               </p>
@@ -77,6 +88,11 @@ export function OrdersPage() {
               )}
               {o.status === 'served' && !o.paid && (
                 <button type="button" className="btn primary" disabled={busy} onClick={() => run(() => markPaid(o.id))}>Mark as paid</button>
+              )}
+              {canCancel(o) && (
+                <div className="cancel-row">
+                  <HoldButton label="Hold to cancel order" onConfirm={() => run(() => cancelOrder(o.id))} />
+                </div>
               )}
             </motion.article>
           ))}

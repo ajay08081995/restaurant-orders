@@ -8,7 +8,7 @@ const backend: Backend = firebaseConfig ? await import('./cloud') : await import
 
 export const {
   cloud, useTableAccess, useOwnerAccess, useMenu, useFreeTables, signIn, signOutOwner, setCartQty, toggleFavourite, placeOrder,
-  advanceOrder, cancelOrder, markPaid, addTable, removeTable, saveMenuItem, setAvailable, deleteMenuItem,
+  orderedHere, cancelMyOrder, advanceOrder, cancelOrder, markPaid, addTable, removeTable, saveMenuItem, setAvailable, deleteMenuItem,
 } = backend
 
 export const useStore = () => useSyncExternalStore(backend.subscribe, backend.getState)

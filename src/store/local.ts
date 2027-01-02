@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Access, FreeTables } from './backend'
 import {
-  advanced, cartTotal, checkCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
+  advanced, cartTotal, checkCancel, checkGuestCancel, checkItem, checkPay, checkTableNumber, cleanPhone, isClosed, newId, StoreError, TABLE_BUSY,
   type MenuItemInput,
 } from './logic'
 import { seedState } from './seed'
@@ -143,6 +143,16 @@ export function cancelOrder(id: string) {
   updateOrder(id, (o) => {
     checkCancel(o)
     return { ...o, status: 'cancelled', cancelledAt: Date.now() }
+  })
+}
+
+/** One browser holds everything here, so every order is its own. */
+export const orderedHere = () => true
+
+export function cancelMyOrder(id: string) {
+  updateOrder(id, (o) => {
+    checkGuestCancel(o)
+    return { ...o, status: 'cancelled', cancelledAt: Date.now(), cancelledBy: 'guest' }
   })
 }
 

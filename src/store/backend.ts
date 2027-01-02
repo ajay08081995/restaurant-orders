@@ -30,6 +30,10 @@ export type Backend = {
   setCartQty: (tableId: string, itemId: string, qty: number) => Done
   toggleFavourite: (id: string) => Done
   placeOrder: (tableId: string, phone?: string) => unknown
+  /** Whether this device placed the order, so it may cancel it. */
+  orderedHere: (id: string) => boolean
+  /** The guest's own cancel: only before the kitchen starts. */
+  cancelMyOrder: (id: string) => Done
   advanceOrder: (id: string, from: OrderStatus) => Done
   cancelOrder: (id: string) => Done
   markPaid: (id: string) => Done

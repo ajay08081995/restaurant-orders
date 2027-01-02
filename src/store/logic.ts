@@ -87,6 +87,16 @@ export function checkCancel(o: Order) {
   if (!canCancel(o)) throw new StoreError(`Order ${o.number} can no longer be cancelled.`)
 }
 
+/** Guests may cancel until the kitchen starts on the order. */
+export const guestCanCancel = (o: Order) => !o.paid && (o.status === 'placed' || o.status === 'accepted')
+
+export function checkGuestCancel(o: Order) {
+  if (o.status === 'cancelled') throw new StoreError(`Order ${o.number} is already cancelled.`)
+  if (!guestCanCancel(o)) {
+    throw new StoreError(`Order ${o.number} is already being prepared or paid. Please ask our staff to cancel it.`)
+  }
+}
+
 export function checkPay(o: Order) {
   if (o.status === 'cancelled') throw new StoreError('A cancelled order cannot be paid.')
 }

@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { RESTAURANT_NAME } from './brand'
+import { HeroStage } from './home/HeroStage'
+import { leanCards } from './ui/leanCards'
 import { photoFile, photoOf } from './photos'
 import { publicUrl } from './store/config'
 import { cloud, useMenu, useStore } from './store/store'
@@ -63,7 +65,7 @@ export function StartPage() {
 
       <main>
         <section className="home-hero">
-          <img className="home-hero-photo" src={photoFile('cafe')} alt="Two cups of coffee on a long wooden café table in warm light" />
+          <HeroStage />
           <div className="home-hero-text">
             <h1>Good food.<br />Good company.<br /><em>No rush.</em></h1>
             <p>Sit down, scan the code on your table and order when you are ready. We will bring it to you.</p>
@@ -91,7 +93,7 @@ export function StartPage() {
                 </button>
               ) : null}
             </div>
-            <ul className="favs">{shown.map((m) => <DishCard key={m.id} dish={m} />)}</ul>
+            <ul className="favs" onPointerMove={leanCards} onPointerLeave={leanCards}>{shown.map((m) => <DishCard key={m.id} dish={m} />)}</ul>
           </section>
         )}
 
